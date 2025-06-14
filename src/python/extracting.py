@@ -18,7 +18,7 @@ from mutagen.asf import ASF
 
 from typing import Optional
 
-import imghdr
+#import imghdr
 from translate_dicts import *
 
 from loguru import logger
@@ -26,6 +26,9 @@ from loguru import logger
 from collections import defaultdict
 
 import traceback
+
+from PIL import Image
+from io import BytesIO
 
 _extensions = {}
 
@@ -273,7 +276,8 @@ def extract_coverart(filetype, metadata) -> Optional[bytes] :
                 return pic.data
 
             if filetype in [".mp4", ".m4a"]:
-                if imghdr.what(None, h=value) == None:
+                #if imghdr.what(None, h=value) == None:
+                if not is_valid_image(value):
                   # logger.debug('error on mp4 image')
                     return None
                 return value
@@ -284,7 +288,8 @@ def extract_coverart(filetype, metadata) -> Optional[bytes] :
 
             # some coverart classes store the image in the data attribute whereas others do not
             if hasattr( value, 'data' ):
-                if imghdr.what(None, h=value.data) == None:
+                #if imghdr.what(None, h=value.data) == None:
+                if not is_valid_image(value.data):
                     return None
                 return value.data
 
@@ -296,3 +301,11 @@ def get_coverart_from_file_in_folder(filepath, filetype):
     if art_path.is_file():
         return art_path.read_bytes()
     return None
+
+def is_valid_image(data: bytes) -> bool:
+    try:
+        with Image.open(BytesIO(data)) as img:
+            img.verify()  # Check if image is valid and not corrupted
+        return True
+    except Exception:
+        return False
