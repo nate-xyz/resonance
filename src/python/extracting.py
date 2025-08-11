@@ -18,7 +18,7 @@ from mutagen.asf import ASF
 
 from typing import Optional
 
-import imghdr
+import filetype
 from translate_dicts import *
 
 from loguru import logger
@@ -273,7 +273,7 @@ def extract_coverart(filetype, metadata) -> Optional[bytes] :
                 return pic.data
 
             if filetype in [".mp4", ".m4a"]:
-                if imghdr.what(None, h=value) == None:
+                if not filetype.is_image(value):
                   # logger.debug('error on mp4 image')
                     return None
                 return value
@@ -284,7 +284,7 @@ def extract_coverart(filetype, metadata) -> Optional[bytes] :
 
             # some coverart classes store the image in the data attribute whereas others do not
             if hasattr( value, 'data' ):
-                if imghdr.what(None, h=value.data) == None:
+                if not filetype.is_image(value.data):
                     return None
                 return value.data
 
